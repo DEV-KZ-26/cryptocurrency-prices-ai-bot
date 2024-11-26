@@ -1,0 +1,23 @@
+spring:
+  thymeleaf:
+    cache: false
+    enabled: true
+    prefix: classpath:/templates/
+    suffix: .html
+  ai:
+    vectorstore:
+      redis:
+        uri: redis://localhost:6379
+        index: faqs
+        prefix: "faq:"
+        initialize-schema: true
+    openai:
+      api-key: ${OPENAIAPIKEY}
+
+cryptopanic:
+    key: ${CRYPTOPANICAPIKEY}
+    server: https://cryptopanic.com
+
+redis:
+  host: localhost
+  port: 6379
