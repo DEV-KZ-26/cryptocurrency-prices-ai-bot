@@ -11,7 +11,6 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -27,10 +26,8 @@ public class DataServiceImpl implements InitializingBean, DataService {
     @Value("${cryptopanic.key}")
     private String token;
 
-    @Value("${cryptopanic.server}")
-    private String server;
-
     private final VectorStore vectorStore;
+    private final WebClient webClient;
 
     @Override
     public void load() {
@@ -45,12 +42,9 @@ public class DataServiceImpl implements InitializingBean, DataService {
     }
 
     private Resource getData() {
-        WebClient webClient = WebClient.builder()
-                .baseUrl(server)
-                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .build();
         CryptopanicApiPostsResponse resp = webClient.get()
                 .uri("/api/v1/posts/?auth_token=" + token + "&public=true")
+                .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .bodyToMono(CryptopanicApiPostsResponse.class)
                 .block();
