@@ -80,11 +80,13 @@
 			<artifactId>spring-boot-starter-data-redis</artifactId>
 			<version>3.2.5</version>
 		</dependency>
+		<!-- https://mvnrepository.com/artifact/org.springframework.ai/spring-ai-redis-spring-boot-starter -->
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-transformers-spring-boot-starter</artifactId>
-			<version>1.0.0-M3</version>
+			<artifactId>spring-ai-redis-spring-boot-starter</artifactId>
+			<version>0.8.1</version>
 		</dependency>
+
 	</dependencies>
 
 	<dependencyManagement>
