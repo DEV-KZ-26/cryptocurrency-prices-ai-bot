@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.client.WebClient;
 
 @Configuration
@@ -17,6 +18,8 @@ public class AppConfig {
 
     @Bean
     public WebClient webClient() {
-        return WebClient.builder().baseUrl(server).build();
+        return WebClient.builder().baseUrl(server)
+                .defaultHeader("content-type", "application/json")
+                .build();
     }
 }
