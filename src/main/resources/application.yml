@@ -9,7 +9,7 @@ spring:
       redis:
         uri: redis://localhost:6379
         index: faqs
-        prefix: "faq:"
+        prefix: "crypto:"
         initialize-schema: true
     openai:
       api-key: ${OPENAIAPIKEY}
