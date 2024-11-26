@@ -49,7 +49,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
                 .baseUrl(server)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
-        String resp = webClient.post()
+        String resp = webClient.get()
                 .uri("/api/v1/posts/?auth_token=" + token + "&public=true")
                 .retrieve()
                 .bodyToMono(String.class)
