@@ -18,14 +18,11 @@ public class ChatController {
 
     private final ChatService chatService;
 
-    /*@GetMapping("/")
-    public String homePage(Model model) {
-        model.addAttribute("appName", "dsaf");
-        return "home";
-    }*/
-
     @PostMapping("/send")
     public ChatResponse sendMessage(@RequestBody ChatMessage chatMessage) {
-        return chatService.send(chatMessage);
+        String response = chatService.chat(chatMessage.getMessage());
+        return ChatResponse.builder()
+                .response(response)
+                .build();
     }
 }
