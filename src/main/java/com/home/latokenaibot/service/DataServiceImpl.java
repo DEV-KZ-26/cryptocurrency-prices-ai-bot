@@ -1,7 +1,7 @@
 package com.home.latokenaibot.service;
 
+import com.home.latokenaibot.model.crypropanic.CryptopanicApiPostsResponse;
 import groovy.util.logging.Log4j2;
-import groovy.util.logging.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.JsonReader;
@@ -49,12 +49,12 @@ public class DataServiceImpl implements InitializingBean, DataService {
                 .baseUrl(server)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
-        String resp = webClient.get()
+        CryptopanicApiPostsResponse resp = webClient.get()
                 .uri("/api/v1/posts/?auth_token=" + token + "&public=true")
                 .retrieve()
-                .bodyToMono(String.class)
+                .bodyToMono(CryptopanicApiPostsResponse.class)
                 .block();
-        return new ByteArrayResource(resp.getBytes());
+        return new ByteArrayResource(resp.toString().getBytes());
     }
 
     @Override
