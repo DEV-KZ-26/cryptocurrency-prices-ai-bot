@@ -1,6 +1,5 @@
 package com.home.latokenaibot.service;
 
-import groovy.util.logging.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.JsonReader;
@@ -31,7 +30,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
     @Override
     public void load() {
         JsonReader jsonReader = new JsonReader(getData());
-        var tokenTextSplitter = new TokenTextSplitter();
+        TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
         this.vectorStore.accept(tokenTextSplitter.apply(jsonReader.get()));
     }
 
