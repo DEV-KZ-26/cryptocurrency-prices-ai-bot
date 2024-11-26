@@ -8,7 +8,7 @@ spring:
     vectorstore:
       redis:
         uri: redis://localhost:6379
-        index: faqs
+        index: crypto
         prefix: "crypto:"
         initialize-schema: true
     openai:

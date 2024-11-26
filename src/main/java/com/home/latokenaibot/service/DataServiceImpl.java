@@ -1,5 +1,7 @@
 package com.home.latokenaibot.service;
 
+import groovy.util.logging.Log4j2;
+import groovy.util.logging.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.JsonReader;
@@ -9,13 +11,17 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
+@lombok.extern.log4j.Log4j2
 @Service
 @RequiredArgsConstructor
+@Log4j2
 public class DataServiceImpl implements InitializingBean, DataService {
 
     @Value("${cryptopanic.key}")
@@ -25,7 +31,6 @@ public class DataServiceImpl implements InitializingBean, DataService {
     private String server;
 
     private final VectorStore vectorStore;
-    private final WebClient client;
 
     @Override
     public void load() {
@@ -40,8 +45,12 @@ public class DataServiceImpl implements InitializingBean, DataService {
     }
 
     private Resource getData() {
-        String resp = client.post()
-                .uri(server + "/api/v1/posts/?auth_token=" + token + "&public=true")
+        WebClient webClient = WebClient.builder()
+                .baseUrl(server)
+                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .build();
+        String resp = webClient.post()
+                .uri("/api/v1/posts/?auth_token=" + token + "&public=true")
                 .retrieve()
                 .bodyToMono(String.class)
                 .block();
