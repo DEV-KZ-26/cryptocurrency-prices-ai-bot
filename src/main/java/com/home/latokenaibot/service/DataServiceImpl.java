@@ -7,15 +7,18 @@ import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.JsonReader;
+import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.w3c.dom.Text;
+import reactor.netty.http.client.HttpClient;
 
 import java.util.List;
 
@@ -37,9 +40,16 @@ public class DataServiceImpl implements InitializingBean, DataService {
 
     @Override
     public void load() throws JsonProcessingException {
-        JsonReader jsonReader = new JsonReader(getData());
-        TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
-        this.vectorStore.accept(tokenTextSplitter.apply(jsonReader.get()));
+        CryptopanicApiPostsResponse resp = webClient.get()
+                .uri("/api/pro/v1/posts/?auth_token=" + token + "&currencies=BTC,ETH,MC,USDT,SOL,BNB,XPR,DOGE,USDC,ADA," +
+                        "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true")
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .bodyToMono(CryptopanicApiPostsResponse.class)
+                .block();
+
+        String jsonStr = objectMapper.writeValueAsString(resp);
+        log.debug("Cryptopanic response: {}", jsonStr);
     }
 
     @Override
@@ -47,20 +57,34 @@ public class DataServiceImpl implements InitializingBean, DataService {
         return vectorStore.similaritySearch(query);
     }
 
-    private Resource getData() throws JsonProcessingException {
-        CryptopanicApiPostsResponse resp = webClient.get()
-                .uri("/api/v1/posts/?auth_token=" + token + "&public=true")
-                .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .bodyToMono(CryptopanicApiPostsResponse.class)
-                .block();
-        String jsonStr = objectMapper.writeValueAsString(resp);
-        log.debug("Cryptopanic response: {}", jsonStr);
-        return new ByteArrayResource(jsonStr.getBytes());
+    public void afterPropertiesSet() throws Exception {
+        load();
     }
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        // load();
+    private String getNewsBySource(String server, String url) {
+        WebClient webClient = WebClient.builder()
+                .baseUrl(server)
+                .clientConnector(new ReactorClientHttpConnector(
+                        HttpClient.create().followRedirect(true)
+                )).build();
+        String resp = webClient.get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(String.class)
+                .block();
+        log.debug("News by source response: {}", resp);
+        return resp;
+    }
+
+    private void addJsonDataToStore(String data) {
+        JsonReader jsonReader = new JsonReader(new ByteArrayResource(data.getBytes()));
+        TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
+        this.vectorStore.accept(tokenTextSplitter.apply(jsonReader.get()));
+    }
+
+    private void addTextDataToStore(String data) {
+        TextReader textReader = new TextReader(new ByteArrayResource(data.getBytes()));
+        TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
+        this.vectorStore.accept(tokenTextSplitter.apply(textReader.get()));
     }
 }

@@ -12,4 +12,5 @@ public class Source {
     private String domain;
     private Object path;
     private String type;
+    private String url;
 }

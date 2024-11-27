@@ -1,4 +1,6 @@
 spring:
+  profiles:
+    active: airag
   thymeleaf:
     cache: false
     enabled: true
@@ -21,8 +23,8 @@ cryptopanic:
 logging:
   level:
     root: info
-    org.springframework.web: trace
-    com.home.latokenaibot: debug
+    org.springframework.web: info
+    com.home.latokenaibot: info
 
 server:
   error:
