@@ -11,8 +11,9 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
@@ -29,6 +30,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
     private String token;
 
     private final VectorStore vectorStore;
+    private final WebClient webClient;
 
     @Override
     public void load() {
@@ -43,13 +45,13 @@ public class DataServiceImpl implements InitializingBean, DataService {
     }
 
     private Resource getData() {
-        RestClient restClient = RestClient.create();
-        log.debug(server + "/api/v1/posts/?auth_token=" + token + "&public=true");
-        CryptopanicApiPostsResponse result = restClient.get()
-                .uri(server + "/api/v1/posts/?auth_token=" + token + "&public=true")
+        CryptopanicApiPostsResponse resp = webClient.get()
+                .uri("/api/v1/posts/?auth_token=" + token + "&public=true")
+                .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
-                .body(CryptopanicApiPostsResponse.class);
-        return new ByteArrayResource(result.toString().getBytes());
+                .bodyToMono(CryptopanicApiPostsResponse.class)
+                .block();
+        return new ByteArrayResource(resp.toString().getBytes());
     }
 
     @Override
