@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.home.latokenaibot.model.crypropanic.CryptopanicApiPostsResponse;
 import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
+import org.jsoup.Jsoup;
+import org.jsoup.select.Elements;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.JsonReader;
 import org.springframework.ai.reader.TextReader;
@@ -15,13 +17,12 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.netty.http.client.HttpClient;
 
-import java.time.Duration;
+import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @lombok.extern.log4j.Log4j2
 @Service
@@ -57,8 +58,16 @@ public class DataServiceImpl implements InitializingBean, DataService {
         log.debug("Cryptopanic response: {}", jsonStr);
         resp.getResults().forEach(r -> {
             String url = r.getSource().getUrl();
-            String news = getNewsByUrl(url);
-            addTextDataToVertexStore(news);
+            String news = null;
+            try {
+                news = getNewsByUrlV2(url);
+                if (news != null) {
+                    log.debug("Adding news {}", news);
+                    addTextDataToVertexStore(news);
+                }
+            } catch (IOException e) {
+                log.error(e);
+            }
         });
     }
 
@@ -81,6 +90,14 @@ public class DataServiceImpl implements InitializingBean, DataService {
         log.debug("News by source UR {} response: {}", url, resp);
         return resp;
     }
+    private String getNewsByUrlV2(String url) throws IOException {
+        org.jsoup.nodes.Document doc = Jsoup.connect(url)
+                .userAgent("Mozilla")
+                .timeout(5000)
+                .get();
+        Elements elements = doc.getAllElements();
+        return elements.text();
+    }
 
     private void addJsonDataToStore(String data) {
         JsonReader jsonReader = new JsonReader(new ByteArrayResource(data.getBytes()));
@@ -89,8 +106,10 @@ public class DataServiceImpl implements InitializingBean, DataService {
     }
 
     private void addTextDataToVertexStore(String data) {
-        TextReader textReader = new TextReader(new ByteArrayResource(data.getBytes()));
-        TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
-        this.vectorStore.accept(tokenTextSplitter.apply(textReader.get()));
+        Optional.of(data).ifPresent(d -> {
+            TextReader textReader = new TextReader(new ByteArrayResource(data.getBytes()));
+            TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
+            this.vectorStore.accept(tokenTextSplitter.apply(textReader.get()));
+        });
     }
 }
