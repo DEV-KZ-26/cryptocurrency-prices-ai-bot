@@ -1,5 +1,7 @@
 package com.home.latokenaibot.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.home.latokenaibot.model.crypropanic.CryptopanicApiPostsResponse;
 import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
@@ -31,9 +33,10 @@ public class DataServiceImpl implements InitializingBean, DataService {
 
     private final VectorStore vectorStore;
     private final WebClient webClient;
+    private final ObjectMapper objectMapper;
 
     @Override
-    public void load() {
+    public void load() throws JsonProcessingException {
         JsonReader jsonReader = new JsonReader(getData());
         TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
         this.vectorStore.accept(tokenTextSplitter.apply(jsonReader.get()));
@@ -44,14 +47,15 @@ public class DataServiceImpl implements InitializingBean, DataService {
         return vectorStore.similaritySearch(query);
     }
 
-    private Resource getData() {
+    private Resource getData() throws JsonProcessingException {
         CryptopanicApiPostsResponse resp = webClient.get()
                 .uri("/api/v1/posts/?auth_token=" + token + "&public=true")
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .bodyToMono(CryptopanicApiPostsResponse.class)
                 .block();
-        return new ByteArrayResource(resp.toString().getBytes());
+        String jsonStr = objectMapper.writeValueAsString(resp);
+        return new ByteArrayResource(jsonStr.getBytes());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.home.latokenaibot.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.home.latokenaibot.model.ChatMessage;
 import com.home.latokenaibot.model.ChatResponse;
 import com.home.latokenaibot.service.ChatService;
@@ -18,7 +19,7 @@ public class ChatController {
     private final DataService dataService;
 
     @GetMapping("/load-data")
-    public void loadData() {
+    public void loadData() throws JsonProcessingException {
         dataService.load();
     }
 
