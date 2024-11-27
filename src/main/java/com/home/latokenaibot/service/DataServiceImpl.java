@@ -11,6 +11,7 @@ import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.netty.http.client.HttpClient;
 
+import java.time.Duration;
 import java.util.List;
 
 @lombok.extern.log4j.Log4j2
@@ -34,25 +36,30 @@ public class DataServiceImpl implements InitializingBean, DataService {
     private String token;
 
     private final VectorStore vectorStore;
+
+    @Qualifier("webClientCryptopanic")
+    private final WebClient webClientCryptopanic;
+
     private final WebClient webClient;
+
     private final ObjectMapper objectMapper;
 
     @Override
     public void load() throws JsonProcessingException {
-        CryptopanicApiPostsResponse resp = webClient.get()
+        CryptopanicApiPostsResponse resp = webClientCryptopanic.get()
                 .uri("/api/pro/v1/posts/?auth_token=" + token + "&currencies=BTC,ETH,MC,USDT,SOL,BNB,XPR,DOGE,USDC,ADA," +
                         "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true")
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .bodyToMono(CryptopanicApiPostsResponse.class)
                 .block();
+        String jsonStr = objectMapper.writeValueAsString(resp);
+        log.debug("Cryptopanic response: {}", jsonStr);
         resp.getResults().forEach(r -> {
             String url = r.getSource().getUrl();
             String news = getNewsByUrl(url);
             addTextDataToVertexStore(news);
         });
-        String jsonStr = objectMapper.writeValueAsString(resp);
-        log.debug("Cryptopanic response: {}", jsonStr);
     }
 
     @Override
@@ -65,14 +72,11 @@ public class DataServiceImpl implements InitializingBean, DataService {
     }
 
     private String getNewsByUrl(String url) {
-        WebClient webClient = WebClient.builder()
-                .clientConnector(new ReactorClientHttpConnector(
-                        HttpClient.create().followRedirect(true)
-                )).build();
         String resp = webClient.get()
                 .uri(url)
                 .retrieve()
                 .bodyToMono(String.class)
+                .onErrorComplete()
                 .block();
         log.debug("News by source UR {} response: {}", url, resp);
         return resp;

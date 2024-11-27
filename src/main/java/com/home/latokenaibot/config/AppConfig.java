@@ -17,13 +17,29 @@ public class AppConfig {
     private String server;
 
     @Bean
-    public WebClient webClient() {
+    public WebClient webClientCryptopanic() {
         return WebClient.builder()
                 .baseUrl(server)
                 .defaultHeader("content-type", "application/json")
                 .clientConnector(new ReactorClientHttpConnector(
                         HttpClient.create().followRedirect(true)
-                )).build();
+                ))
+                .codecs(codecs -> codecs
+                        .defaultCodecs()
+                        .maxInMemorySize(2 * 1024 * 1024))
+                .build();
+    }
+
+    @Bean
+    public WebClient webClient() {
+        return WebClient.builder()
+                .clientConnector(new ReactorClientHttpConnector(
+                        HttpClient.create().followRedirect(true)
+                ))
+                .codecs(codecs -> codecs
+                        .defaultCodecs()
+                        .maxInMemorySize(2 * 1024 * 1024))
+                .build();
     }
 
     @Bean
