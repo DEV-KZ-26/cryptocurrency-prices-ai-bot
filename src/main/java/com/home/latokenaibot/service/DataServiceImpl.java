@@ -44,6 +44,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
 
     private Resource getData() {
         RestClient restClient = RestClient.create();
+        log.debug(server + "/api/v1/posts/?auth_token=" + token + "&public=true");
         CryptopanicApiPostsResponse result = restClient.get()
                 .uri(server + "/api/v1/posts/?auth_token=" + token + "&public=true")
                 .retrieve()
