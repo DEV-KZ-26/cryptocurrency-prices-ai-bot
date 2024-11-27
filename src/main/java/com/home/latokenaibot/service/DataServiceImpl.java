@@ -55,6 +55,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
                 .bodyToMono(CryptopanicApiPostsResponse.class)
                 .block();
         String jsonStr = objectMapper.writeValueAsString(resp);
+        log.debug("Cryptopanic response: {}", jsonStr);
         return new ByteArrayResource(jsonStr.getBytes());
     }
 

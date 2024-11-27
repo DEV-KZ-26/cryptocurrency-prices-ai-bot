@@ -18,12 +18,12 @@ public class ChatController {
     private final ChatService chatService;
     private final DataService dataService;
 
-    @GetMapping("/load-data")
+    @GetMapping("/data/load")
     public void loadData() throws JsonProcessingException {
         dataService.load();
     }
 
-    @PostMapping("/send")
+    @PostMapping("/chat/send")
     public ChatResponse sendMessage(@RequestBody ChatMessage chatMessage) {
         String response = chatService.chat(chatMessage.getMessage());
         return ChatResponse.builder()
