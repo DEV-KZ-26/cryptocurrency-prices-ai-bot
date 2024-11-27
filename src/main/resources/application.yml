@@ -17,3 +17,13 @@ spring:
 cryptopanic:
     key: ${CRYPTOPANICAPIKEY}
     server: https://cryptopanic.com
+
+logging:
+  level:
+    root: info
+    org.springframework.web: trace
+    com.home.latokenaibot: debug
+
+server:
+  error:
+    include-message: always
