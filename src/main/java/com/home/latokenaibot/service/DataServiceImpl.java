@@ -17,7 +17,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.w3c.dom.Text;
 import reactor.netty.http.client.HttpClient;
 
 import java.util.List;
@@ -47,7 +46,11 @@ public class DataServiceImpl implements InitializingBean, DataService {
                 .retrieve()
                 .bodyToMono(CryptopanicApiPostsResponse.class)
                 .block();
-
+        resp.getResults().forEach(r -> {
+            String url = r.getSource().getUrl();
+            String news = getNewsByUrl(url);
+            addTextDataToVertexStore(news);
+        });
         String jsonStr = objectMapper.writeValueAsString(resp);
         log.debug("Cryptopanic response: {}", jsonStr);
     }
@@ -61,9 +64,8 @@ public class DataServiceImpl implements InitializingBean, DataService {
         load();
     }
 
-    private String getNewsBySource(String server, String url) {
+    private String getNewsByUrl(String url) {
         WebClient webClient = WebClient.builder()
-                .baseUrl(server)
                 .clientConnector(new ReactorClientHttpConnector(
                         HttpClient.create().followRedirect(true)
                 )).build();
@@ -72,7 +74,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
                 .retrieve()
                 .bodyToMono(String.class)
                 .block();
-        log.debug("News by source response: {}", resp);
+        log.debug("News by source UR {} response: {}", url, resp);
         return resp;
     }
 
@@ -82,7 +84,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
         this.vectorStore.accept(tokenTextSplitter.apply(jsonReader.get()));
     }
 
-    private void addTextDataToStore(String data) {
+    private void addTextDataToVertexStore(String data) {
         TextReader textReader = new TextReader(new ByteArrayResource(data.getBytes()));
         TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
         this.vectorStore.accept(tokenTextSplitter.apply(textReader.get()));
