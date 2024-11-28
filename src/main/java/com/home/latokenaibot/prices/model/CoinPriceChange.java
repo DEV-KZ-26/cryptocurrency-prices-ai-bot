@@ -4,10 +4,12 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 @Data
 @Builder
-public class Price {
-    private Long dateMills;
+public class CoinPriceChange {
+    private String coinName;
+    private Date priceChangeDate;
     private BigDecimal price;
 }

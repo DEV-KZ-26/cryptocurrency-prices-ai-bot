@@ -1,15 +1,29 @@
 package com.home.latokenaibot.prices;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.home.latokenaibot.DataLoadService;
+import com.home.latokenaibot.Utils;
+import com.home.latokenaibot.news.model.NewsApiResponse;
+import com.home.latokenaibot.prices.model.Coin;
+import com.home.latokenaibot.prices.model.CoinPrice;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.io.IOException;
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
+@Log4j2
 public class CoinsPricesLoadServiceImpl implements DataLoadService {
 
     @Value("${coingecko.api.server}")
@@ -23,8 +37,38 @@ public class CoinsPricesLoadServiceImpl implements DataLoadService {
 
     private final VectorStore vectorStore;
 
-    @Override
-    public void load() {
+    private final ObjectMapper objectMapper;
 
+    @Override
+    public void load() throws JsonProcessingException {
+        String coinsListUrl = "/api/v3/coins/list?x_cg_demo_api_key=" + key;
+        log.debug("Getting Coingecko coins list by URL {}", server + coinsListUrl);
+
+        ParameterizedTypeReference<List<Coin>> myBean = new ParameterizedTypeReference<List<Coin>>() {};
+
+        List<Coin> coinsList = webClient.get()
+                .uri(coinsListUrl)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .bodyToMono(myBean)
+                .block();
+
+        String jsonStr = objectMapper.writeValueAsString(coinsList);
+        log.debug("Coingecko response: {}", jsonStr);
+
+        if (CollectionUtils.isEmpty(coinsList)) {
+
+            return;
+        }
+
+        coinsList.forEach(c -> {
+            String coinPriceUrl = "/api/v3/coins/" + c.getId() + "/market_chart/?vs_currency=usd&days=7&x_cg_demo_api_key=" + key;
+            CoinPrice coinPrice = webClient.get()
+                    .uri(coinPriceUrl)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .retrieve()
+                    .bodyToMono(CoinPrice.class)
+                    .block();
+        });
     }
 }
