@@ -1,10 +1,10 @@
 package com.home.latokenaibot.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.home.latokenaibot.model.crypropanic.CryptopanicApiPostsResponse;
 import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.select.Elements;
 import org.springframework.ai.document.Document;
@@ -36,6 +36,9 @@ public class DataServiceImpl implements InitializingBean, DataService {
     @Value("${cryptopanic.key}")
     private String token;
 
+    @Value("${jsoup.timeout}")
+    private int timeout;
+
     private final VectorStore vectorStore;
 
     @Qualifier("webClientCryptopanic")
@@ -43,7 +46,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
 
     private final WebClient webClient;
 
-    private final ObjectMapper objectMapper;
+    // private final ObjectMapper objectMapper;
 
     @Override
     public void load() throws JsonProcessingException {
@@ -54,16 +57,23 @@ public class DataServiceImpl implements InitializingBean, DataService {
                 .retrieve()
                 .bodyToMono(CryptopanicApiPostsResponse.class)
                 .block();
-        String jsonStr = objectMapper.writeValueAsString(resp);
-        log.debug("Cryptopanic response: {}", jsonStr);
+
+        /*String jsonStr = objectMapper.writeValueAsString(resp);
+        log.debug("Cryptopanic response: {}", jsonStr);*/
+
+        if (CollectionUtils.isEmpty(resp.getResults())) {
+
+            return;
+        }
+
         resp.getResults().forEach(r -> {
             String url = r.getSource().getUrl();
-            String news = null;
+            String news;
             try {
-                news = getNewsByUrlV2(url);
+                news = getNewsByUrlJsoup(url);
                 if (news != null) {
-                    log.debug("Adding news {}", news);
-                    addTextDataToVertexStore(news);
+                    log.debug("Processing news by URL {}", url);
+                    addTextToVertexStore(news);
                 }
             } catch (IOException e) {
                 log.error(e);
@@ -90,22 +100,23 @@ public class DataServiceImpl implements InitializingBean, DataService {
         log.debug("News by source UR {} response: {}", url, resp);
         return resp;
     }
-    private String getNewsByUrlV2(String url) throws IOException {
+
+    private String getNewsByUrlJsoup(String url) throws IOException {
         org.jsoup.nodes.Document doc = Jsoup.connect(url)
                 .userAgent("Mozilla")
-                .timeout(5000)
+                .timeout(timeout)
                 .get();
         Elements elements = doc.getAllElements();
         return elements.text();
     }
 
-    private void addJsonDataToStore(String data) {
+    private void addJsonToVertexStore(String data) {
         JsonReader jsonReader = new JsonReader(new ByteArrayResource(data.getBytes()));
         TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
         this.vectorStore.accept(tokenTextSplitter.apply(jsonReader.get()));
     }
 
-    private void addTextDataToVertexStore(String data) {
+    private void addTextToVertexStore(String data) {
         Optional.of(data).ifPresent(d -> {
             TextReader textReader = new TextReader(new ByteArrayResource(data.getBytes()));
             TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();

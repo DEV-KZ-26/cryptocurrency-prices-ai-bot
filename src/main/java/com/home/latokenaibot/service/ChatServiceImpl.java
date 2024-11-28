@@ -19,12 +19,12 @@ public class ChatServiceImpl implements ChatService {
     private final DataService dataService;
 
     private final String PROMPT_BLUEPRINT = """
-              Answer the query strictly referring the provided context:
+              Ответьте на запрос, строго ссылаясь на предоставленный контекст:
               {context}
-              Query:
+              Запрос:
               {query}
-              In case you don't have any answer from the context provided, just say:
-              I'm sorry I don't have the information you are looking for.
+              Если у вас нет ответа из предоставленного контекста, просто скажите: 
+              Извините, у меня нет информации, которую вы ищете.
             """;
 
     @Override

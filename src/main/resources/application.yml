@@ -29,3 +29,12 @@ logging:
 server:
   error:
     include-message: always
+
+jsoup:
+  timeout: 10000
+
+webclient:
+  max-mem: 2 * 1024 * 1024
+
+
+

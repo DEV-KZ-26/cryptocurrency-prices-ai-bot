@@ -1,6 +1,5 @@
 package com.home.latokenaibot.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +15,9 @@ public class AppConfig {
     @Value("${cryptopanic.server}")
     private String server;
 
+    @Value("${webclient.max-mem}")
+    private int maxMem;
+
     @Bean
     public WebClient webClientCryptopanic() {
         return WebClient.builder()
@@ -26,7 +28,7 @@ public class AppConfig {
                 ))
                 .codecs(codecs -> codecs
                         .defaultCodecs()
-                        .maxInMemorySize(2 * 1024 * 1024))
+                        .maxInMemorySize(maxMem))
                 .build();
     }
 
@@ -38,12 +40,12 @@ public class AppConfig {
                 ))
                 .codecs(codecs -> codecs
                         .defaultCodecs()
-                        .maxInMemorySize(2 * 1024 * 1024))
+                        .maxInMemorySize(maxMem))
                 .build();
     }
 
-    @Bean
+   /* @Bean
     public ObjectMapper objectMapper() {
         return new ObjectMapper();
-    }
+    }*/
 }
