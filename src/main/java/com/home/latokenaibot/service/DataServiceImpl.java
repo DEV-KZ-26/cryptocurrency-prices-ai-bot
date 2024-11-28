@@ -2,8 +2,8 @@ package com.home.latokenaibot.service;
 
 import com.home.latokenaibot.model.crypropanic.CryptopanicApiPostsResponse;
 import com.home.latokenaibot.util.Utils;
-import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.apache.commons.collections4.CollectionUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.select.Elements;
@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -24,7 +23,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-@lombok.extern.log4j.Log4j2
 @Service
 @RequiredArgsConstructor
 @Log4j2
@@ -50,17 +48,12 @@ public class DataServiceImpl implements DataService {
 
     @Override
     public void load() {
-        loadAsync();
+        readNews(Optional.empty());
     }
 
     @Override
     public List<Document> searchData(String query) {
         return vectorStore.similaritySearch(query);
-    }
-
-    @Async
-    private void loadAsync() {
-        readNews(Optional.empty());
     }
 
     private void readNews(Optional<String> page) {
@@ -87,12 +80,14 @@ public class DataServiceImpl implements DataService {
         resp.getResults().forEach(r -> {
             String url = r.getSource().getUrl();
             String news;
-            String published = "Дата публикации статьи: " + r.getPublishedAt() + "\n\n";
+            String published = "Дата публикации новости: " + r.getPublishedAt() + "\n\n";
             try {
                 news = getNewsByUrlJsoup(url);
                 if (news != null) {
                     log.debug("Processing external currency news by URL {}", url);
-                    addTextToVertexStore(published + news);
+                    String text = published + news;
+                    log.debug("News text {}", text);
+                    addTextToVertexStore(text);
                 }
             } catch (IOException e) {
                 log.error(e);
