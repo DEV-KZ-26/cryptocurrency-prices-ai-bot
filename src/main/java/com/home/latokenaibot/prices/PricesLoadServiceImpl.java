@@ -21,7 +21,7 @@ import java.util.List;
 @Service("priceLoader")
 @RequiredArgsConstructor
 @Log4j2
-public class CoinsPricesLoadServiceImpl implements DataLoadService {
+public class PricesLoadServiceImpl implements DataLoadService {
 
     @Value("${coingecko.api.server}")
     private String server;
@@ -41,18 +41,18 @@ public class CoinsPricesLoadServiceImpl implements DataLoadService {
         String coinsListUrl = "/api/v3/coins/list?x_cg_demo_api_key=" + key;
         log.debug("Getting Coingecko coins list by URL {}", server + coinsListUrl);
 
-        ParameterizedTypeReference<List<Coin>> myBean = new ParameterizedTypeReference<List<Coin>>() {
+        ParameterizedTypeReference<List<Coin>> type = new ParameterizedTypeReference<List<Coin>>() {
         };
 
         List<Coin> coinsList = webClient.get()
                 .uri(coinsListUrl)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
-                .bodyToMono(myBean)
+                .bodyToMono(type)
                 .block();
 
         String jsonStr = objectMapper.writeValueAsString(coinsList);
-        log.debug("Coingecko response: {}", jsonStr);
+        log.debug("Coingecko coins list response: {}", jsonStr);
 
         if (CollectionUtils.isEmpty(coinsList)) {
 
@@ -69,7 +69,7 @@ public class CoinsPricesLoadServiceImpl implements DataLoadService {
                     .block();
             try {
                 String json = objectMapper.writeValueAsString(coinPrice);
-                log.debug("Coingecko response: {}", jsonStr);
+                log.debug("Coingecko coin price response: {}", jsonStr);
             } catch (JsonProcessingException e) {
                 log.error(e);
             }
