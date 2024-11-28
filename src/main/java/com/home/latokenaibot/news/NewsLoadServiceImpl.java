@@ -22,7 +22,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.io.IOException;
 import java.util.Optional;
 
-@Service
+@Service("newsLoader")
 @RequiredArgsConstructor
 @Log4j2
 public class NewsLoadServiceImpl implements DataLoadService {

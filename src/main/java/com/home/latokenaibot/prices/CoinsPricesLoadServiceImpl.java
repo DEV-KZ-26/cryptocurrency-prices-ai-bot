@@ -3,8 +3,6 @@ package com.home.latokenaibot.prices;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.home.latokenaibot.DataLoadService;
-import com.home.latokenaibot.Utils;
-import com.home.latokenaibot.news.model.NewsApiResponse;
 import com.home.latokenaibot.prices.model.Coin;
 import com.home.latokenaibot.prices.model.CoinPrice;
 import lombok.RequiredArgsConstructor;
@@ -18,10 +16,9 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.io.IOException;
 import java.util.List;
 
-@Service
+@Service("priceLoader")
 @RequiredArgsConstructor
 @Log4j2
 public class CoinsPricesLoadServiceImpl implements DataLoadService {
@@ -44,7 +41,8 @@ public class CoinsPricesLoadServiceImpl implements DataLoadService {
         String coinsListUrl = "/api/v3/coins/list?x_cg_demo_api_key=" + key;
         log.debug("Getting Coingecko coins list by URL {}", server + coinsListUrl);
 
-        ParameterizedTypeReference<List<Coin>> myBean = new ParameterizedTypeReference<List<Coin>>() {};
+        ParameterizedTypeReference<List<Coin>> myBean = new ParameterizedTypeReference<List<Coin>>() {
+        };
 
         List<Coin> coinsList = webClient.get()
                 .uri(coinsListUrl)
@@ -69,6 +67,12 @@ public class CoinsPricesLoadServiceImpl implements DataLoadService {
                     .retrieve()
                     .bodyToMono(CoinPrice.class)
                     .block();
+            try {
+                String json = objectMapper.writeValueAsString(coinPrice);
+                log.debug("Coingecko response: {}", jsonStr);
+            } catch (JsonProcessingException e) {
+                log.error(e);
+            }
         });
     }
 }
