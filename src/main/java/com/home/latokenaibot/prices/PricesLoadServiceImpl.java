@@ -7,16 +7,13 @@ import com.home.latokenaibot.prices.model.Coin;
 import com.home.latokenaibot.prices.model.CoinPrice;
 import com.home.latokenaibot.prices.model.CoinPriceChange;
 import com.home.latokenaibot.prices.model.CoinPriceChangeDetails;
+import com.home.latokenaibot.store.VectorStoreService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.collections4.CollectionUtils;
-import org.springframework.ai.reader.JsonReader;
-import org.springframework.ai.transformer.splitter.TokenTextSplitter;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -41,7 +38,7 @@ public class PricesLoadServiceImpl implements DataLoadService {
     @Qualifier("webClientCoinGecko")
     private final WebClient webClientCoinGecko;
 
-    private final VectorStore vectorStore;
+    private final VectorStoreService vectorStoreService;
 
     private final ObjectMapper objectMapper;
 
@@ -78,7 +75,7 @@ public class PricesLoadServiceImpl implements DataLoadService {
                     .block();
             try {
                 String json = objectMapper.writeValueAsString(coinPrice);
-                log.debug("Coingecko coin price response: {}", json.substring(0, 500));
+                // log.debug("Coingecko coin price response: {}", json.substring(0, 500));
 
                 List<CoinPriceChangeDetails> coinPriceChangeDetails = new ArrayList<>();
 
@@ -91,8 +88,12 @@ public class PricesLoadServiceImpl implements DataLoadService {
                         .coinName(coin.getName())
                         .coinPriceChangeDetails(coinPriceChangeDetails)
                         .build();
-                String jsonPriceChange = objectMapper.writeValueAsString(coinPriceChange);
-                addJsonToVertexStore(jsonPriceChange);
+              /*  String jsonPriceChange = objectMapper.writeValueAsString(coinPriceChange);
+                log.debug("Coingecko coin {} price change {}", coin.getName(), jsonPriceChange.length() > 500 ?
+                        jsonPriceChange.substring(0, 500) : jsonPriceChange);*/
+                String result = convertJsonToText(coinPriceChange);
+                log.debug(result);
+                vectorStoreService.addTextToVertexStore(result);
             } catch (JsonProcessingException e) {
                 log.error(e);
             }
@@ -104,9 +105,13 @@ public class PricesLoadServiceImpl implements DataLoadService {
         });
     }
 
-    private void addJsonToVertexStore(String data) {
-        JsonReader jsonReader = new JsonReader(new ByteArrayResource(data.getBytes()));
-        TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
-        this.vectorStore.accept(tokenTextSplitter.apply(jsonReader.get()));
+    private String convertJsonToText(CoinPriceChange coinPriceChange) {
+        String head = "Изменения цены на  криптовалюту под названием " + coinPriceChange.getCoinName() + " за последние 7 дней:\n";
+        StringBuilder stringBuilder = new StringBuilder();
+        coinPriceChange.getCoinPriceChangeDetails().forEach(d -> {
+            stringBuilder.append("Дата изменения цены: " + d.getPriceChangeDate() + ", " + " цена: " + d.getPrice() +
+                    ", валюта: USD.\n");
+        });
+        return head + stringBuilder;
     }
 }

@@ -1,6 +1,6 @@
 package com.home.latokenaibot.chat;
 
-import com.home.latokenaibot.search.SearchService;
+import com.home.latokenaibot.store.VectorStoreService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.prompt.PromptTemplate;
@@ -17,7 +17,7 @@ public class ChatServiceImpl implements ChatService {
     @Qualifier("openAiChatModel")
     private final ChatModel chatClient;
 
-    private final SearchService searchService;
+    private final VectorStoreService vectorStoreService;
 
     private final String PROMPT_BLUEPRINT = """
               Ответьте на запрос, строго ссылаясь на предоставленный контекст:
@@ -30,7 +30,7 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     public String chat(String query) {
-        return chatClient.call(createPrompt(query, searchService.search(query)));
+        return chatClient.call(createPrompt(query, vectorStoreService.search(query)));
     }
 
     private String createPrompt(String query, List<Document> context) {

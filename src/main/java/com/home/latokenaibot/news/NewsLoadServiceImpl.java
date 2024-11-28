@@ -3,18 +3,15 @@ package com.home.latokenaibot.news;
 import com.home.latokenaibot.DataLoadService;
 import com.home.latokenaibot.Utils;
 import com.home.latokenaibot.news.model.NewsApiResponse;
+import com.home.latokenaibot.store.VectorStoreService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
-import org.springframework.ai.reader.TextReader;
-import org.springframework.ai.transformer.splitter.TokenTextSplitter;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -40,7 +37,7 @@ public class NewsLoadServiceImpl implements DataLoadService {
     private final WebClient webClientCryptopanic;
 
     private final WebClient webClient;
-    private final VectorStore vectorStore;
+    private final VectorStoreService vectorStoreService;
 
     // private final ObjectMapper objectMapper;
 
@@ -77,7 +74,7 @@ public class NewsLoadServiceImpl implements DataLoadService {
                 if (news != null) {
                     String text = published + news;
                     log.debug("News text {}", text.substring(0, 500));
-                    addTextToVertexStore(text);
+                    vectorStoreService.addTextToVertexStore(text);
                 }
             } catch (IOException e) {
                 log.error(e);
@@ -139,13 +136,5 @@ public class NewsLoadServiceImpl implements DataLoadService {
         }
 
         return null;
-    }
-
-    private void addTextToVertexStore(String data) {
-        Optional.of(data).ifPresent(d -> {
-            TextReader textReader = new TextReader(new ByteArrayResource(data.getBytes()));
-            TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
-            this.vectorStore.accept(tokenTextSplitter.apply(textReader.get()));
-        });
     }
 }
