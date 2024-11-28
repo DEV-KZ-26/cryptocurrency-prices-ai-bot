@@ -24,7 +24,7 @@ logging:
   level:
     root: info
     org.springframework.web: info
-    com.home.latokenaibot: info
+    com.home.latokenaibot: debug
 
 server:
   error:

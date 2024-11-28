@@ -1,7 +1,7 @@
 package com.home.latokenaibot.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.home.latokenaibot.model.crypropanic.CryptopanicApiPostsResponse;
+import com.home.latokenaibot.util.Utils;
 import groovy.util.logging.Log4j2;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -49,10 +49,24 @@ public class DataServiceImpl implements InitializingBean, DataService {
     // private final ObjectMapper objectMapper;
 
     @Override
-    public void load() throws JsonProcessingException {
+    public void load() {
+        readNews(Optional.empty());
+    }
+
+    @Override
+    public List<Document> searchData(String query) {
+        return vectorStore.similaritySearch(query);
+    }
+
+    public void afterPropertiesSet() throws Exception {
+        load();
+    }
+
+    private void readNews(Optional<String> page) {
+        String pageStr = page.orElse("");
         CryptopanicApiPostsResponse resp = webClientCryptopanic.get()
                 .uri("/api/pro/v1/posts/?auth_token=" + token + "&currencies=BTC,ETH,MC,USDT,SOL,BNB,XPR,DOGE,USDC,ADA," +
-                        "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true")
+                        "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true" + pageStr)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .bodyToMono(CryptopanicApiPostsResponse.class)
@@ -69,25 +83,21 @@ public class DataServiceImpl implements InitializingBean, DataService {
         resp.getResults().forEach(r -> {
             String url = r.getSource().getUrl();
             String news;
+            String published = "Дата публикации статьи: " + r.getPublishedAt() + "\n\n";
             try {
                 news = getNewsByUrlJsoup(url);
                 if (news != null) {
                     log.debug("Processing news by URL {}", url);
-                    addTextToVertexStore(news);
+                    addTextToVertexStore(published + news);
                 }
             } catch (IOException e) {
                 log.error(e);
             }
         });
-    }
 
-    @Override
-    public List<Document> searchData(String query) {
-        return vectorStore.similaritySearch(query);
-    }
-
-    public void afterPropertiesSet() throws Exception {
-        load();
+        if (resp.getNext() != null) {
+            Utils.getParamFromUrl(resp.getNext(), "page").ifPresent(p -> readNews(Optional.of("&page=" + p)));
+        }
     }
 
     private String getNewsByUrl(String url) {

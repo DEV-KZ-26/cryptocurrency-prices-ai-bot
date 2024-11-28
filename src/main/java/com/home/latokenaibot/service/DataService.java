@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.ai.document.Document;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface DataService {
 
