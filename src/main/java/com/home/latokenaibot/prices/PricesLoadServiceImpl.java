@@ -88,9 +88,6 @@ public class PricesLoadServiceImpl implements DataLoadService {
                         .coinName(coin.getName())
                         .coinPriceChangeDetails(coinPriceChangeDetails)
                         .build();
-              /*  String jsonPriceChange = objectMapper.writeValueAsString(coinPriceChange);
-                log.debug("Coingecko coin {} price change {}", coin.getName(), jsonPriceChange.length() > 500 ?
-                        jsonPriceChange.substring(0, 500) : jsonPriceChange);*/
                 String result = convertJsonToText(coinPriceChange);
                 log.debug(result);
                 vectorStoreService.addTextToVertexStore(result);
