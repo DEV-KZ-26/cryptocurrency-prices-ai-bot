@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -58,7 +59,12 @@ public class DataServiceImpl implements InitializingBean, DataService {
         return vectorStore.similaritySearch(query);
     }
 
-    public void afterPropertiesSet() throws Exception {
+    public void afterPropertiesSet() {
+        loadAsync();
+    }
+
+    @Async
+    private void loadAsync() {
         load();
     }
 
