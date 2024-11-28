@@ -117,6 +117,7 @@ public class DataServiceImpl implements DataService {
 
     private String getNewsByUrlJsoup(String url) throws IOException {
         org.jsoup.nodes.Document doc = Jsoup.connect(url)
+                .followRedirects(true)
                 .userAgent("Mozilla")
                 .timeout(timeout)
                 .get();
