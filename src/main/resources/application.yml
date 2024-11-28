@@ -34,7 +34,7 @@ jsoup:
   timeout: 10000
 
 webclient:
-  max-mem: 2 * 1024 * 1024
+  max-mem: 2000000
 
 
 
