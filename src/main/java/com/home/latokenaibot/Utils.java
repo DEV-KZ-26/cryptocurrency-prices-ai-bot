@@ -22,6 +22,11 @@ public class Utils {
         return Optional.empty();
     }
 
+    public static String getHostFromUrl(String url) {
+        UriComponents uri = UriComponentsBuilder.fromUriString(url).build();
+        return uri.getHost();
+    }
+
     /**
      * UTC format expecting "2024-11-28T11:19:09Z";
      *

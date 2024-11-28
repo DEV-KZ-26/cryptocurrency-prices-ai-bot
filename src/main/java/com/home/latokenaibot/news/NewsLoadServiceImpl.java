@@ -1,13 +1,14 @@
 package com.home.latokenaibot.news;
 
-import com.home.latokenaibot.news.model.NewsApiResponse;
 import com.home.latokenaibot.DataLoadService;
 import com.home.latokenaibot.Utils;
+import com.home.latokenaibot.news.model.NewsApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.jsoup.Connection;
 import org.jsoup.Jsoup;
-import org.jsoup.select.Elements;
 import org.springframework.ai.reader.JsonReader;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
@@ -78,9 +79,8 @@ public class NewsLoadServiceImpl implements DataLoadService {
             try {
                 news = getNewsByUrlJsoup(url);
                 if (news != null) {
-                    log.debug("Processing external currency news by URL {}", url);
                     String text = published + news;
-                    log.debug("News text {}", text);
+                    log.debug("News text {}", text.substring(0, 500));
                     addTextToVertexStore(text);
                 }
             } catch (IOException e) {
@@ -105,13 +105,44 @@ public class NewsLoadServiceImpl implements DataLoadService {
     }
 
     private String getNewsByUrlJsoup(String url) throws IOException {
-        org.jsoup.nodes.Document doc = Jsoup.connect(url)
-                .followRedirects(true)
-                .userAgent("Mozilla")
-                .timeout(timeout)
-                .get();
-        Elements elements = doc.getAllElements();
-        return elements.text();
+        log.debug("Processing external currency news by URL {}", url);
+        String location = url;
+        String previousLocation;
+        try {
+            int k = 0;
+            do {
+                previousLocation = location;
+                if (!location.contains("https://")) {
+                    String host = Utils.getHostFromUrl(previousLocation);
+                    log.debug("New location {} without host, adding host {}", location, host);
+                    location += host;
+                }
+                log.debug("Trying to reach web page by URL {}", location);
+                Connection.Response response = Jsoup.connect(location).followRedirects(false).execute();
+                location = response.header("location");
+                log.debug("Found redirect URL {} for parent location {}", location, previousLocation);
+                k++;
+            } while (StringUtils.isNotEmpty(location) && !location.equals(previousLocation));
+
+            location = previousLocation;
+
+            log.debug("Last location {}", location);
+
+            if (location != null) {
+                org.jsoup.nodes.Document doc = Jsoup.connect(location)
+                        //.followRedirects(true)
+                        .userAgent("Mozilla")
+                        .timeout(timeout)
+                        .get();
+
+                return doc.body().text();
+            }
+
+        } catch (java.net.SocketTimeoutException e) {
+            log.error("Timeout URL {}", url);
+        }
+
+        return null;
     }
 
     private void addJsonToVertexStore(String data) {
