@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.commons.collections4.CollectionUtils;
 import org.jsoup.Jsoup;
 import org.jsoup.select.Elements;
-import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.JsonReader;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
@@ -20,13 +19,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 @Log4j2
-public class DataServiceImpl implements DataService {
+public class NewsDataLoadLoadServiceImpl implements DataLoadService {
 
     @Value("${cryptopanic.server}")
     private String server;
@@ -37,23 +35,18 @@ public class DataServiceImpl implements DataService {
     @Value("${jsoup.timeout}")
     private int timeout;
 
-    private final VectorStore vectorStore;
-
     @Qualifier("webClientCryptopanic")
     private final WebClient webClientCryptopanic;
 
     private final WebClient webClient;
+    private final VectorStore vectorStore;
 
     // private final ObjectMapper objectMapper;
 
     @Override
     public void load() {
         readNews(Optional.empty());
-    }
-
-    @Override
-    public List<Document> searchData(String query) {
-        return vectorStore.similaritySearch(query);
+        log.debug("News data import job is done.");
     }
 
     private void readNews(Optional<String> page) {
@@ -80,7 +73,7 @@ public class DataServiceImpl implements DataService {
         resp.getResults().forEach(r -> {
             String url = r.getSource().getUrl();
             String news;
-            String published = "Дата публикации новости: " + r.getPublishedAt() + "\n\n";
+            String published = "Дата публикации новости: " + Utils.getDate(r.getPublishedAt()) + "\n";
             try {
                 news = getNewsByUrlJsoup(url);
                 if (news != null) {

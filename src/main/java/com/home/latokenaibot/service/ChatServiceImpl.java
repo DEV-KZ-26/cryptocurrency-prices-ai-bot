@@ -16,7 +16,7 @@ public class ChatServiceImpl implements ChatService {
     @Qualifier("openAiChatModel")
     private final ChatModel chatClient;
 
-    private final DataService dataService;
+    private final SearchService searchService;
 
     private final String PROMPT_BLUEPRINT = """
               Ответьте на запрос, строго ссылаясь на предоставленный контекст:
@@ -29,7 +29,7 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     public String chat(String query) {
-        return chatClient.call(createPrompt(query, dataService.searchData(query)));
+        return chatClient.call(createPrompt(query, searchService.search(query)));
     }
 
     private String createPrompt(String query, List<Document> context) {

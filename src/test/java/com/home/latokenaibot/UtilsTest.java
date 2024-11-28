@@ -3,8 +3,13 @@ package com.home.latokenaibot;
 import com.home.latokenaibot.util.Utils;
 import lombok.extern.log4j.Log4j2;
 import org.junit.jupiter.api.Test;
-import org.springframework.web.util.UriComponents;
-import org.springframework.web.util.UriComponentsBuilder;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
+import java.util.Date;
+import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -17,5 +22,16 @@ public class UtilsTest {
 
         assertThat(Utils.getParamFromUrl(urlStr, "page")).isPresent();
         assertThat(Utils.getParamFromUrl(urlStr, "page").get()).isEqualTo("2");
+    }
+
+    @Test
+    void testGetDate() {
+        String dateStr = "2024-11-28T11:19:09Z";
+        String formattedDate = Instant.parse(dateStr)
+                .atZone(ZoneId.of("Asia/Almaty"))
+                .format(
+                        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG).withLocale(new Locale("ru")
+                ));
+        System.out.println("Date is: " + formattedDate);
     }
 }

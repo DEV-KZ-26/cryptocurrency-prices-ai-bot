@@ -3,6 +3,11 @@ package com.home.latokenaibot.util;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
+import java.util.Locale;
 import java.util.Optional;
 
 public class Utils {
@@ -15,5 +20,19 @@ public class Utils {
         }
 
         return Optional.empty();
+    }
+
+    /**
+     * UTC format expecting "2024-11-28T11:19:09Z";
+     *
+     * @param dateStr
+     * @return
+     */
+    public static String getDate(String dateStr) {
+        return Instant.parse(dateStr)
+                .atZone(ZoneId.of("Asia/Almaty"))
+                .format(
+                        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG).withLocale(new Locale("ru")
+                        ));
     }
 }
