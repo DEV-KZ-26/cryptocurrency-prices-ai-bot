@@ -1,4 +1,4 @@
-package com.home.latokenaibot.service;
+package com.home.latokenaibot.search;
 
 import org.springframework.ai.document.Document;
 

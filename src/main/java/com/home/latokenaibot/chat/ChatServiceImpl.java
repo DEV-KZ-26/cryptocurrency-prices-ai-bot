@@ -1,5 +1,6 @@
-package com.home.latokenaibot.service;
+package com.home.latokenaibot.chat;
 
+import com.home.latokenaibot.search.SearchService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.prompt.PromptTemplate;

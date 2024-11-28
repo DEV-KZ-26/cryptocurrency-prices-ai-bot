@@ -16,7 +16,10 @@ public class AppConfig {
     public static final String CONTENT_TYPE = "application/json;charset=UTF-8";
 
     @Value("${cryptopanic.server}")
-    private String server;
+    private String cryptoPanicServer;
+
+    @Value("${coingecko.api.server}")
+    private String coinGeckoServer;
 
     @Value("${webclient.max-mem}")
     private int maxMem;
@@ -24,7 +27,21 @@ public class AppConfig {
     @Bean
     public WebClient webClientCryptopanic() {
         return WebClient.builder()
-                .baseUrl(server)
+                .baseUrl(cryptoPanicServer)
+                .defaultHeader("content-type", "application/json")
+                .clientConnector(new ReactorClientHttpConnector(
+                        HttpClient.create().followRedirect(true)
+                ))
+                .codecs(codecs -> codecs
+                        .defaultCodecs()
+                        .maxInMemorySize(maxMem))
+                .build();
+    }
+
+    @Bean
+    public WebClient webClientCoinGecko() {
+        return WebClient.builder()
+                .baseUrl(coinGeckoServer)
                 .defaultHeader("content-type", "application/json")
                 .clientConnector(new ReactorClientHttpConnector(
                         HttpClient.create().followRedirect(true)

@@ -1,4 +1,4 @@
-package com.home.latokenaibot.model;
+package com.home.latokenaibot.chat.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -1,5 +1,5 @@
 
-package com.home.latokenaibot.model.crypropanic;
+package com.home.latokenaibot.news.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;

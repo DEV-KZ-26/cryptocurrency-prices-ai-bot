@@ -1,7 +1,8 @@
-package com.home.latokenaibot.service;
+package com.home.latokenaibot.news;
 
-import com.home.latokenaibot.model.crypropanic.CryptopanicApiPostsResponse;
-import com.home.latokenaibot.util.Utils;
+import com.home.latokenaibot.news.model.NewsApiResponse;
+import com.home.latokenaibot.DataLoadService;
+import com.home.latokenaibot.Utils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.collections4.CollectionUtils;
@@ -24,7 +25,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 @Log4j2
-public class NewsDataLoadLoadServiceImpl implements DataLoadService {
+public class NewsLoadServiceImpl implements DataLoadService {
 
     @Value("${cryptopanic.server}")
     private String server;
@@ -55,11 +56,11 @@ public class NewsDataLoadLoadServiceImpl implements DataLoadService {
                 "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true" + pageStr;
         log.debug("Getting Cryptopanic posts by URL {}", server + newsUrl);
 
-        CryptopanicApiPostsResponse resp = webClientCryptopanic.get()
+        NewsApiResponse resp = webClientCryptopanic.get()
                 .uri(newsUrl)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
-                .bodyToMono(CryptopanicApiPostsResponse.class)
+                .bodyToMono(NewsApiResponse.class)
                 .block();
 
         /*String jsonStr = objectMapper.writeValueAsString(resp);

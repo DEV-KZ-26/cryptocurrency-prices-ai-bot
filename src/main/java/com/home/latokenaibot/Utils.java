@@ -1,4 +1,4 @@
-package com.home.latokenaibot.util;
+package com.home.latokenaibot;
 
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;

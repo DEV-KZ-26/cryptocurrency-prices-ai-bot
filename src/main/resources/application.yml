@@ -36,5 +36,7 @@ jsoup:
 webclient:
   max-mem: 2000000
 
-
-
+coingecko:
+  api:
+    key: ${COINGECKOAPIKEY}
+    server: https://api.coingecko.com

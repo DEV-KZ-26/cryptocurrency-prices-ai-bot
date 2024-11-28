@@ -1,5 +1,5 @@
 
-package com.home.latokenaibot.model.crypropanic;
+package com.home.latokenaibot.news.model;
 
 import lombok.Builder;
 import lombok.Data;

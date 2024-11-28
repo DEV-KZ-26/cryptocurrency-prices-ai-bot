@@ -1,10 +1,9 @@
-package com.home.latokenaibot.controller;
+package com.home.latokenaibot.chat;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.home.latokenaibot.model.ChatMessage;
-import com.home.latokenaibot.model.ChatResponse;
-import com.home.latokenaibot.service.ChatService;
-import com.home.latokenaibot.service.DataLoadService;
+import com.home.latokenaibot.chat.model.ChatMessage;
+import com.home.latokenaibot.chat.model.ChatResponse;
+import com.home.latokenaibot.DataLoadService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.*;
