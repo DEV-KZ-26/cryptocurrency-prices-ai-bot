@@ -12,7 +12,6 @@ import org.springframework.ai.reader.JsonReader;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
@@ -29,7 +28,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 @Log4j2
-public class DataServiceImpl implements InitializingBean, DataService {
+public class DataServiceImpl implements DataService {
 
     @Value("${cryptopanic.server}")
     private String server;
@@ -51,7 +50,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
 
     @Override
     public void load() {
-        readNews(Optional.empty());
+        loadAsync();
     }
 
     @Override
@@ -59,20 +58,19 @@ public class DataServiceImpl implements InitializingBean, DataService {
         return vectorStore.similaritySearch(query);
     }
 
-    public void afterPropertiesSet() {
-        loadAsync();
-    }
-
     @Async
     private void loadAsync() {
-        load();
+        readNews(Optional.empty());
     }
 
     private void readNews(Optional<String> page) {
         String pageStr = page.orElse("");
+        String newsUrl = "/api/pro/v1/posts/?auth_token=" + token + "&currencies=BTC,ETH,MC,USDT,SOL,BNB,XPR,DOGE,USDC,ADA," +
+                "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true" + pageStr;
+        log.debug("Getting Cryptopanic posts by URL {}", server + newsUrl);
+
         CryptopanicApiPostsResponse resp = webClientCryptopanic.get()
-                .uri("/api/pro/v1/posts/?auth_token=" + token + "&currencies=BTC,ETH,MC,USDT,SOL,BNB,XPR,DOGE,USDC,ADA," +
-                        "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true" + pageStr)
+                .uri(newsUrl)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .bodyToMono(CryptopanicApiPostsResponse.class)
@@ -93,7 +91,7 @@ public class DataServiceImpl implements InitializingBean, DataService {
             try {
                 news = getNewsByUrlJsoup(url);
                 if (news != null) {
-                    log.debug("Processing news by URL {}", url);
+                    log.debug("Processing external currency news by URL {}", url);
                     addTextToVertexStore(published + news);
                 }
             } catch (IOException e) {
