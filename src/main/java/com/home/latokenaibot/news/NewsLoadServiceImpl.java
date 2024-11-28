@@ -9,7 +9,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Connection;
 import org.jsoup.Jsoup;
-import org.springframework.ai.reader.JsonReader;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -63,9 +62,6 @@ public class NewsLoadServiceImpl implements DataLoadService {
                 .retrieve()
                 .bodyToMono(NewsApiResponse.class)
                 .block();
-
-        /*String jsonStr = objectMapper.writeValueAsString(resp);
-        log.debug("Cryptopanic response: {}", jsonStr);*/
 
         if (CollectionUtils.isEmpty(resp.getResults())) {
 
@@ -143,12 +139,6 @@ public class NewsLoadServiceImpl implements DataLoadService {
         }
 
         return null;
-    }
-
-    private void addJsonToVertexStore(String data) {
-        JsonReader jsonReader = new JsonReader(new ByteArrayResource(data.getBytes()));
-        TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
-        this.vectorStore.accept(tokenTextSplitter.apply(jsonReader.get()));
     }
 
     private void addTextToVertexStore(String data) {

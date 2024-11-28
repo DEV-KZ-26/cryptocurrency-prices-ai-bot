@@ -3,13 +3,11 @@ package com.home.latokenaibot.prices.model;
 import lombok.Builder;
 import lombok.Data;
 
-import java.math.BigDecimal;
-import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
 public class CoinPriceChange {
     private String coinName;
-    private Date priceChangeDate;
-    private BigDecimal price;
+    private List<CoinPriceChangeDetails> coinPriceChangeDetails;
 }
