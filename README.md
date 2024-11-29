@@ -1,5 +1,7 @@
 # Open AI Chat bot for Latoken
 
+This AI bot analyses RAG input data (news, coins prices) and gives a result about coins. 
+
 ## Requirements:
 
 - Windows 11 x64
@@ -12,7 +14,7 @@ Download maven https://maven.apache.org/download.cgi and provide bin folder to P
 
 ## Start redis Docker container:
 
-Download Docker Desktop https://www.docker.com/products/docker-desktop/ and install it.
+Project uses Redis store for AI Vector database. Download Docker Desktop https://www.docker.com/products/docker-desktop/ and install it.
 
 #### docker compose file:
 ```
@@ -32,9 +34,13 @@ git clone https://github.com/Zhassulan/latokenchatbot.git
 ## Build application:
 >mvn clean package
 
-it will generate \project\target\charbot.jar file
+it will generate \project\target\chatbot.jar file
 
 ## Run command:
->java -jar .\chatbot.jar -DOPENAIAPIKEY=YOUR_KEY -DCRYPTOPANICAPIKEY=YOUR_KEY
+>java -jar .\chatbot.jar -DOPENAIAPIKEY=YOUR_KEY -DCRYPTOPANICAPIKEY=YOUR_KEY -DCOINGECKOAPIKEY=YOUR_KEY
 
-Then follow by URL http://localhost:8080/
+- openapikey - Open AI API
+- CRYPTOPANICAPIKEY - news aggregator
+- COINGECKOAPIKEY - coins prices aggregator
+
+Then follow by URL http://localhost:8080/ to start chat
