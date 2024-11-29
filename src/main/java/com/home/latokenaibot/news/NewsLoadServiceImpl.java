@@ -7,8 +7,6 @@ import com.home.latokenaibot.store.VectorStoreService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,8 +36,6 @@ public class NewsLoadServiceImpl implements DataLoadService {
 
     private final WebClient webClient;
     private final VectorStoreService vectorStoreService;
-
-    // private final ObjectMapper objectMapper;
 
     @Override
     public void load() {
@@ -99,37 +95,14 @@ public class NewsLoadServiceImpl implements DataLoadService {
 
     private String getNewsByUrlJsoup(String url) throws IOException {
         log.debug("Processing external currency news by URL {}", url);
-        String location = url;
-        String previousLocation;
         try {
-            int k = 0;
-            do {
-                previousLocation = location;
-                if (!location.contains("https://")) {
-                    String host = Utils.getHostFromUrl(previousLocation);
-                    log.debug("New location {} without host, adding host {}", location, host);
-                    location += host;
-                }
-                log.debug("Trying to reach web page by URL {}", location);
-                Connection.Response response = Jsoup.connect(location).followRedirects(false).execute();
-                location = response.header("location");
-                log.debug("Found redirect URL {} for parent location {}", location, previousLocation);
-                k++;
-            } while (StringUtils.isNotEmpty(location) && !location.equals(previousLocation));
+            org.jsoup.nodes.Document doc = Jsoup.connect(url)
+                    .followRedirects(true)
+                    .userAgent("Mozilla")
+                    .timeout(timeout)
+                    .get();
 
-            location = previousLocation;
-
-            log.debug("Last location {}", location);
-
-            if (location != null) {
-                org.jsoup.nodes.Document doc = Jsoup.connect(location)
-                        //.followRedirects(true)
-                        .userAgent("Mozilla")
-                        .timeout(timeout)
-                        .get();
-
-                return doc.body().text();
-            }
+            return doc.body().text();
 
         } catch (java.net.SocketTimeoutException e) {
             log.error("Timeout URL {}", url);
