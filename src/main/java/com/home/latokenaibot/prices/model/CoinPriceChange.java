@@ -8,7 +8,6 @@ import java.util.List;
 @Data
 @Builder
 public class CoinPriceChange {
-    private String coinName;
-    private String coinSymbol;
+    private Coin coin;
     private List<CoinPriceChangeDetails> coinPriceChangeDetails;
 }

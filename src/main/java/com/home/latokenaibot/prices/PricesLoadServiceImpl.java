@@ -100,8 +100,7 @@ public class PricesLoadServiceImpl implements DataLoadService {
                                     .price(new BigDecimal(p.get(1)))
                                     .build()));
                     CoinPriceChange coinPriceChange = CoinPriceChange.builder()
-                            .coinName(coin.getName())
-                            .coinSymbol(coin.getSymbol())
+                            .coin(coin)
                             .coinPriceChangeDetails(coinPriceChangeDetails)
                             .build();
                     String result = convertJsonToText(coinPriceChange);
@@ -116,8 +115,8 @@ public class PricesLoadServiceImpl implements DataLoadService {
     }
 
     private String convertJsonToText(CoinPriceChange coinPriceChange) {
-        String head = "Изменения цены на криптовалюту под названием \"" + coinPriceChange.getCoinName() + "\", код \"" +
-                coinPriceChange.getCoinSymbol() + "\" за последние " + days + " дней:\n";
+        String head = "Изменения цены на криптовалюту под названием \"" + coinPriceChange.getCoin().getName() + "\", ID \"" +
+                coinPriceChange.getCoin().getId() + "\", код \"" + coinPriceChange.getCoin().getSymbol() + "\"\n";
         StringBuilder stringBuilder = new StringBuilder();
         coinPriceChange.getCoinPriceChangeDetails().forEach(d ->
                 stringBuilder.append("Дата изменения цены: " + Utils.getDate(d.getPriceChangeDate()) + ", " + " цена: " + d.getPrice() +
