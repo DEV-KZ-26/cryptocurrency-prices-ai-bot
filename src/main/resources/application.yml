@@ -42,7 +42,7 @@ coingecko:
     server: https://pro-api.coingecko.com
 
 # topcrypto: usdt, btc, eth, usdc, fdusd, doge, xrp, sol, ens, ens, bnb, pepe, xlm, ada, sui, etc, wld, render, pnut, arb, shib, fet, avax, trx, uni, bch, uxlink, link, op, dot, tia, ltc, near, dym, ftm, fil, ena, bonk, ton, apt, amp, sei, sand, aave, neiro, wif, ethfi, hbar, stx, ordi, tao, pol, floki, fida, grs, gala, ldo, wbtc, rune, cake, bome, atom, algo, pyth, inj, btg, eigen, strk, io, jup, icp, ar, grass, not, carv, ath, arkm, ape, mask, skl, xai, goat, dogs, eos, crv, act, mana, manta, blast, mew, grt, chz, zro, aevo, jasmy, imx, bsv, w, spell, usde, moodeng
-topcrypto: bitcoin, ethereum, solana, tether, binancecoin, ripple, dogecoin, usd-coin, cardano, staked-ether, avalanche-2, tron, the-open-network, shiba-inu, wrapped-bitcoin, bitcoin-cash, weth, chainlink
+topcrypto: bitcoin,ethereum,solana,tether,binancecoin,ripple,dogecoin,usd-coin,cardano,staked-ether,avalanche-2,tron,the-open-network,shiba-inu,wrapped-bitcoin,bitcoin-cash,weth,chainlink
 
 import:
   days: 7

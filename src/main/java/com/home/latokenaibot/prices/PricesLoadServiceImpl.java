@@ -74,11 +74,11 @@ public class PricesLoadServiceImpl implements DataLoadService {
             return;
         }
         List<String> topCryptoList = Arrays.asList(StringUtils.splitPreserveAllTokens(topCryptos, ","));
-
         log.debug("Total coins {}", coinsList.size());
+        log.debug("Filter for coins {}", topCryptoList);
 
         coinsList.stream()
-                .filter(coin -> topCryptoList.contains(coin.getId()))
+                .filter(coin -> CollectionUtils.isNotEmpty(topCryptoList) ? topCryptoList.contains(coin.getId()) : true)
                 .forEach(coin -> {
                     String coinPriceUrl = "/api/v3/coins/" + coin.getId() + "/market_chart/?vs_currency=usd&days=" + days + "&x_cg_pro_api_key=" + key;
                     CoinPrice coinPrice = webClientCoinGecko.get()
