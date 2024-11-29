@@ -15,6 +15,7 @@ import java.util.Optional;
 public class Utils {
 
     private static final String CURRENT_KZ_ZONE_ID = "GMT+05:00";
+    private static ZoneId KZ = ZoneId.of(CURRENT_KZ_ZONE_ID);
 
     public static Optional<String> getParamFromUrl(String url, String param) {
         UriComponents uri = UriComponentsBuilder.fromUriString(url).build();
@@ -46,11 +47,14 @@ public class Utils {
     }
 
     public static String getDate(Date date) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG).withLocale(new Locale("ru"));
-        return convertToDate(date).format(formatter);
+        return date.toInstant()
+                .atZone(ZoneId.of("Asia/Almaty"))
+                .format(
+                        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG).withLocale(new Locale("ru")
+                        ));
     }
 
     private static LocalDateTime convertToDate(Date dateToConvert) {
-        return LocalDateTime.ofInstant(dateToConvert.toInstant(), ZoneId.systemDefault());
+        return dateToConvert.toInstant().atZone(KZ).toLocalDateTime();
     }
 }

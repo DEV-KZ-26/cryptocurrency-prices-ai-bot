@@ -75,9 +75,10 @@ public class PricesLoadServiceImpl implements DataLoadService {
         }
         List<String> topCryptoList = Arrays.asList(StringUtils.splitPreserveAllTokens(topCryptos, ","));
 
-        coinsList
-                /*.stream()
-                .filter(coin -> topCryptoList.contains(coin.getSymbol().toLowerCase()))*/
+        log.debug("Total coins {}", coinsList.size());
+
+        coinsList.stream()
+                .filter(coin -> topCryptoList.contains(coin.getId()))
                 .forEach(coin -> {
                     String coinPriceUrl = "/api/v3/coins/" + coin.getId() + "/market_chart/?vs_currency=usd&days=" + days + "&x_cg_pro_api_key=" + key;
                     CoinPrice coinPrice = webClientCoinGecko.get()
@@ -86,28 +87,26 @@ public class PricesLoadServiceImpl implements DataLoadService {
                             .retrieve()
                             .bodyToMono(CoinPrice.class)
                             .block();
-                    try {
-                        String json = objectMapper.writeValueAsString(coinPrice);
-                        // log.debug("Coingecko coin price response: {}", json.substring(0, 500));
+                    List<CoinPriceChangeDetails> coinPriceChangeDetails = new ArrayList<>();
 
-                        List<CoinPriceChangeDetails> coinPriceChangeDetails = new ArrayList<>();
+                    if (coinPrice == null) {
 
-                        coinPrice.getPrices().forEach(p ->
-                                coinPriceChangeDetails.add(CoinPriceChangeDetails.builder()
-                                        .priceChangeDate(new Date(p.get(0)))
-                                        .price(new BigDecimal(p.get(1)))
-                                        .build()));
-                        CoinPriceChange coinPriceChange = CoinPriceChange.builder()
-                                .coinName(coin.getName())
-                                .coinSymbol(coin.getSymbol())
-                                .coinPriceChangeDetails(coinPriceChangeDetails)
-                                .build();
-                        String result = convertJsonToText(coinPriceChange);
-                        log.debug(result);
-                        vectorStoreService.addText(result);
-                    } catch (JsonProcessingException e) {
-                        log.error(e);
+                        return;
                     }
+
+                    coinPrice.getPrices().forEach(p ->
+                            coinPriceChangeDetails.add(CoinPriceChangeDetails.builder()
+                                    .priceChangeDate(new Date(p.get(0)))
+                                    .price(new BigDecimal(p.get(1)))
+                                    .build()));
+                    CoinPriceChange coinPriceChange = CoinPriceChange.builder()
+                            .coinName(coin.getName())
+                            .coinSymbol(coin.getSymbol())
+                            .coinPriceChangeDetails(coinPriceChangeDetails)
+                            .build();
+                    String result = convertJsonToText(coinPriceChange);
+                    log.debug(result.length() > 500 ? result.substring(0, 500) : result);
+                    vectorStoreService.addText(result);
                     try {
                         TimeUnit.SECONDS.sleep(2);
                     } catch (InterruptedException e) {
