@@ -3,6 +3,7 @@ package com.home.latokenaibot.prices;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.home.latokenaibot.DataLoadService;
+import com.home.latokenaibot.Utils;
 import com.home.latokenaibot.prices.model.Coin;
 import com.home.latokenaibot.prices.model.CoinPrice;
 import com.home.latokenaibot.prices.model.CoinPriceChange;
@@ -40,6 +41,9 @@ public class PricesLoadServiceImpl implements DataLoadService {
     @Value("${topcrypto}")
     private String topCryptos;
 
+    @Value("${import.days}")
+    private int days;
+
     @Qualifier("webClientCoinGecko")
     private final WebClient webClientCoinGecko;
 
@@ -49,7 +53,7 @@ public class PricesLoadServiceImpl implements DataLoadService {
 
     @Override
     public void load() throws JsonProcessingException {
-        String coinsListUrl = "/api/v3/coins/list?x_cg_demo_api_key=" + key;
+        String coinsListUrl = "/api/v3/coins/list?x_cg_pro_api_key=" + key;
         log.debug("Getting Coingecko coins list by URL {}", server + coinsListUrl);
 
         ParameterizedTypeReference<List<Coin>> type = new ParameterizedTypeReference<List<Coin>>() {
@@ -71,10 +75,11 @@ public class PricesLoadServiceImpl implements DataLoadService {
         }
         List<String> topCryptoList = Arrays.asList(StringUtils.splitPreserveAllTokens(topCryptos, ","));
 
-        coinsList.stream()
-                .filter(coin -> topCryptoList.contains(coin.getSymbol().toLowerCase()))
+        coinsList
+                /*.stream()
+                .filter(coin -> topCryptoList.contains(coin.getSymbol().toLowerCase()))*/
                 .forEach(coin -> {
-                    String coinPriceUrl = "/api/v3/coins/" + coin.getId() + "/market_chart/?vs_currency=usd&days=7&x_cg_demo_api_key=" + key;
+                    String coinPriceUrl = "/api/v3/coins/" + coin.getId() + "/market_chart/?vs_currency=usd&days=" + days + "&x_cg_pro_api_key=" + key;
                     CoinPrice coinPrice = webClientCoinGecko.get()
                             .uri(coinPriceUrl)
                             .accept(MediaType.APPLICATION_JSON)
@@ -94,11 +99,12 @@ public class PricesLoadServiceImpl implements DataLoadService {
                                         .build()));
                         CoinPriceChange coinPriceChange = CoinPriceChange.builder()
                                 .coinName(coin.getName())
+                                .coinSymbol(coin.getSymbol())
                                 .coinPriceChangeDetails(coinPriceChangeDetails)
                                 .build();
                         String result = convertJsonToText(coinPriceChange);
                         log.debug(result);
-                        vectorStoreService.addTextToVertexStore(result);
+                        vectorStoreService.addText(result);
                     } catch (JsonProcessingException e) {
                         log.error(e);
                     }
@@ -111,12 +117,12 @@ public class PricesLoadServiceImpl implements DataLoadService {
     }
 
     private String convertJsonToText(CoinPriceChange coinPriceChange) {
-        String head = "Изменения цены на  криптовалюту под названием " + coinPriceChange.getCoinName() + " за последние 7 дней:\n";
+        String head = "Изменения цены на криптовалюту под названием \"" + coinPriceChange.getCoinName() + "\", код \"" +
+                coinPriceChange.getCoinSymbol() + "\" за последние " + days + " дней:\n";
         StringBuilder stringBuilder = new StringBuilder();
-        coinPriceChange.getCoinPriceChangeDetails().forEach(d -> {
-            stringBuilder.append("Дата изменения цены: " + d.getPriceChangeDate() + ", " + " цена: " + d.getPrice() +
-                    ", валюта: USD.\n");
-        });
+        coinPriceChange.getCoinPriceChangeDetails().forEach(d ->
+                stringBuilder.append("Дата изменения цены: " + Utils.getDate(d.getPriceChangeDate()) + ", " + " цена: " + d.getPrice() +
+                        ", валюта: USD.\n"));
         return head + stringBuilder;
     }
 }

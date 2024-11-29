@@ -4,13 +4,17 @@ import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.util.Date;
 import java.util.Locale;
 import java.util.Optional;
 
 public class Utils {
+
+    private static final String CURRENT_KZ_ZONE_ID = "GMT+05:00";
 
     public static Optional<String> getParamFromUrl(String url, String param) {
         UriComponents uri = UriComponentsBuilder.fromUriString(url).build();
@@ -39,5 +43,14 @@ public class Utils {
                 .format(
                         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG).withLocale(new Locale("ru")
                         ));
+    }
+
+    public static String getDate(Date date) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG).withLocale(new Locale("ru"));
+        return convertToDate(date).format(formatter);
+    }
+
+    private static LocalDateTime convertToDate(Date dateToConvert) {
+        return LocalDateTime.ofInstant(dateToConvert.toInstant(), ZoneId.systemDefault());
     }
 }

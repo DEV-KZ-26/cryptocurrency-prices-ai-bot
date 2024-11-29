@@ -74,7 +74,7 @@ public class NewsLoadServiceImpl implements DataLoadService {
                 if (news != null) {
                     String text = published + news;
                     log.debug("News text {}", text.substring(0, 500));
-                    vectorStoreService.addTextToVertexStore(text);
+                    vectorStoreService.addText(text);
                 }
             } catch (IOException e) {
                 log.error(e);

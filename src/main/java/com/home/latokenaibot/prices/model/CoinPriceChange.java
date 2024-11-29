@@ -9,5 +9,6 @@ import java.util.List;
 @Builder
 public class CoinPriceChange {
     private String coinName;
+    private String coinSymbol;
     private List<CoinPriceChangeDetails> coinPriceChangeDetails;
 }

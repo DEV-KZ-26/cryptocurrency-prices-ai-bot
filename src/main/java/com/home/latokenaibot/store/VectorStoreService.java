@@ -18,7 +18,7 @@ public class VectorStoreService {
 
     private final VectorStore vectorStore;
 
-    public void addTextToVertexStore(String data) {
+    public void addText(String data) {
         Optional.of(data).ifPresent(d -> {
             TextReader textReader = new TextReader(new ByteArrayResource(data.getBytes()));
             TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
@@ -26,7 +26,7 @@ public class VectorStoreService {
         });
     }
 
-    public void addJsonToVertexStore(String data) {
+    public void addJson(String data) {
         JsonReader jsonReader = new JsonReader(new ByteArrayResource(data.getBytes()));
         TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();
         this.vectorStore.accept(tokenTextSplitter.apply(jsonReader.get()));
