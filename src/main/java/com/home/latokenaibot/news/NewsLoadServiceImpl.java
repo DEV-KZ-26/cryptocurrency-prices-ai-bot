@@ -6,6 +6,10 @@ import com.home.latokenaibot.news.model.NewsApiResponse;
 import com.home.latokenaibot.store.VectorStoreService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import okhttp3.Call;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 import org.apache.commons.collections4.CollectionUtils;
 import org.jsoup.Jsoup;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -64,11 +68,12 @@ public class NewsLoadServiceImpl implements DataLoadService {
         resp.getResults().forEach(r -> {
             String url = r.getSource().getUrl();
             String news;
-            String published = "Новость. Дата публикации статьи: " + Utils.getDate(r.getPublishedAt()) + "\n";
+            String header = "Аналитическая новость о криптобиржах и криптовалютах. Дата публикации статьи: " + Utils.getDate(r.getPublishedAt()) +
+                    ". Текст статьи: \n";
             try {
                 news = getNewsByUrlJsoup(url);
                 if (news != null) {
-                    String text = published + news;
+                    String text = header + news;
                     log.debug("News text {}", text.substring(0, 500));
                     vectorStoreService.addText(text);
                 }
@@ -95,19 +100,17 @@ public class NewsLoadServiceImpl implements DataLoadService {
 
     private String getNewsByUrlJsoup(String url) throws IOException {
         log.debug("Processing external currency news by URL {}", url);
-        try {
-            org.jsoup.nodes.Document doc = Jsoup.connect(url)
-                    .followRedirects(true)
-                    .userAgent("Mozilla")
-                    .timeout(timeout)
-                    .get();
-
-            return doc.body().text();
-
-        } catch (java.net.SocketTimeoutException e) {
-            log.error("Timeout URL {}", url);
+        OkHttpClient client = new OkHttpClient.Builder().build();
+        Request request = new Request.Builder()
+                .url(url)
+                .build();
+        String body;
+        try (Response response = client.newCall(request).execute()) {
+            body = response.body().string();
         }
 
-        return null;
+        org.jsoup.nodes.Document doc = Jsoup.parse(body);
+
+        return doc.body().text();
     }
 }
