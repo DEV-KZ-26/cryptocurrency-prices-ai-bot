@@ -10,13 +10,11 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.jsoup.Jsoup;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Optional;
 
 @Service("newsLoader")
@@ -36,7 +34,11 @@ public class NewsLoadServiceImpl implements DataLoadService {
     @Qualifier("webClientCryptopanic")
     private final WebClient webClientCryptopanic;
 
+    @Value("${webclient.max-mem}")
+    private int maxMem;
+
     private final WebClient webClient;
+
     private final VectorStoreService vectorStoreService;
 
     @Override
@@ -47,26 +49,27 @@ public class NewsLoadServiceImpl implements DataLoadService {
 
     private void readNews(Optional<String> page) {
         String pageStr = page.orElse("");
-        String newsUrl = "/api/pro/v1/posts/?auth_token=" + token + "&currencies=BTC,ETH,MC,USDT,SOL,BNB,XPR,DOGE,USDC,ADA," +
-                "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true" + pageStr;
+        /*String newsUrl = "/api/pro/v1/posts/?auth_token=" + token + "&currencies=BTC,ETH,MC,USDT,SOL,BNB,XPR,DOGE,USDC,ADA," +
+                "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true" + pageStr;*/
+        String newsUrl = "/api/pro/v1/posts/?auth_token=" + token + "&regions=ru&approved=true" + pageStr;
         log.debug("Getting Cryptopanic posts by URL {}", server + newsUrl);
 
-        NewsApiResponse resp = webClientCryptopanic.get()
+        NewsApiResponse newsApiResponse = webClientCryptopanic.get()
                 .uri(newsUrl)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .bodyToMono(NewsApiResponse.class)
                 .block();
 
-        if (CollectionUtils.isEmpty(resp.getResults())) {
+        if (CollectionUtils.isEmpty(newsApiResponse.getResults())) {
 
             return;
         }
 
-        resp.getResults().forEach(r -> {
+        newsApiResponse.getResults().forEach(r -> {
             String url = r.getSource().getUrl();
             String news;
-            String published = "Новость. Дата публикации статьи: " + Utils.getDate(r.getPublishedAt()) + "\n";
+            String published = "Новость по изменениям цен и прогнозы, дата публикации статьи: " + Utils.getDate(r.getPublishedAt()) + "\n";
             try {
                 news = getNewsByUrlJsoup(url);
                 if (news != null) {
@@ -79,8 +82,8 @@ public class NewsLoadServiceImpl implements DataLoadService {
             }
         });
 
-        if (resp.getNext() != null) {
-            Utils.getParamFromUrl(resp.getNext(), "page").ifPresent(p -> readNews(Optional.of("&page=" + p)));
+        if (newsApiResponse.getNext() != null) {
+            Utils.getParamFromUrl(newsApiResponse.getNext(), "page").ifPresent(p -> readNews(Optional.of("&page=" + p)));
         }
     }
 
@@ -97,20 +100,19 @@ public class NewsLoadServiceImpl implements DataLoadService {
 
     private String getNewsByUrlJsoup(String url) throws IOException {
         log.debug("Processing external currency news by URL {}", url);
-        String resp = webClient.get()
-                .uri(url)
-                .exchangeToMono(clientResponse -> {
-                    if (clientResponse.statusCode().is3xxRedirection()) {
-                        List<String> headers = clientResponse.headers().header(HttpHeaders.LOCATION);
-                        log.debug("Location header size {}", headers.size());
-                        log.debug("Header {}", headers);
-                    }
-                    return clientResponse.bodyToMono(String.class);
-                })
-                .block();
+        String resp;
+        try {
+            resp = webClient.get()
+                    .uri(url)
+                    .retrieve()
+                    .bodyToMono(String.class)
+                    .block();
+        } catch (Exception e) {
+            log.error("Can't reach URL {}, timeout", url);
+
+            return null;
+        }
         org.jsoup.nodes.Document doc = Jsoup.parse(resp);
-        String newsText = doc.body().text();
-        log.debug("News text: {}", newsText);
-        return newsText;
+        return doc.body().text();
     }
 }
