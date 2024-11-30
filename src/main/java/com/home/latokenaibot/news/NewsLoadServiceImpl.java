@@ -69,7 +69,7 @@ public class NewsLoadServiceImpl implements DataLoadService {
         newsApiResponse.getResults().forEach(r -> {
             String url = r.getSource().getUrl();
             String news;
-            String published = "Новость по изменениям цен и прогнозы, дата публикации статьи: " + Utils.getDate(r.getPublishedAt()) + "\n";
+            String published = "Новость по изменениям цен криптовалют, прогнозы и аналитика. Дата публикации статьи: " + Utils.getDate(r.getPublishedAt()) + "\n";
             try {
                 news = getNewsByUrlJsoup(url);
                 if (news != null) {

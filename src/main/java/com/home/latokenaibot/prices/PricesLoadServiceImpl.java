@@ -147,6 +147,6 @@ public class PricesLoadServiceImpl implements DataLoadService {
             coinPriceChangeDetails.add(subList.get(subList.size() - 1));
         });
         coinPriceChange.getCoinPriceChangeDetails().retainAll(coinPriceChangeDetails);
-        log.debug("Prices change list after filter {}", coinPriceChange.getCoinPriceChangeDetails());
+        // log.debug("Prices change list after filter {}", coinPriceChange.getCoinPriceChangeDetails());
     }
 }
