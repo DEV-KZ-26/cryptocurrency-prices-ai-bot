@@ -1,5 +1,6 @@
 package com.home.latokenaibot.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -64,10 +65,10 @@ public class AppConfig {
                 .build();
     }
 
-   /* @Bean
+    @Bean
     public ObjectMapper objectMapper() {
         return new ObjectMapper();
-    }*/
+    }
 
     @Bean
     public ThreadPoolTaskExecutor taskExecutor() {

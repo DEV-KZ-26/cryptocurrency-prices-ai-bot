@@ -10,11 +10,13 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.jsoup.Jsoup;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 
 @Service("newsLoader")
@@ -95,19 +97,20 @@ public class NewsLoadServiceImpl implements DataLoadService {
 
     private String getNewsByUrlJsoup(String url) throws IOException {
         log.debug("Processing external currency news by URL {}", url);
-        try {
-            org.jsoup.nodes.Document doc = Jsoup.connect(url)
-                    .followRedirects(true)
-                    .userAgent("Mozilla")
-                    .timeout(timeout)
-                    .get();
-
-            return doc.body().text();
-
-        } catch (java.net.SocketTimeoutException e) {
-            log.error("Timeout URL {}", url);
-        }
-
-        return null;
+        String resp = webClient.get()
+                .uri(url)
+                .exchangeToMono(clientResponse -> {
+                    if (clientResponse.statusCode().is3xxRedirection()) {
+                        List<String> headers = clientResponse.headers().header(HttpHeaders.LOCATION);
+                        log.debug("Location header size {}", headers.size());
+                        log.debug("Header {}", headers);
+                    }
+                    return clientResponse.bodyToMono(String.class);
+                })
+                .block();
+        org.jsoup.nodes.Document doc = Jsoup.parse(resp);
+        String newsText = doc.body().text();
+        log.debug("News text: {}", newsText);
+        return newsText;
     }
 }
