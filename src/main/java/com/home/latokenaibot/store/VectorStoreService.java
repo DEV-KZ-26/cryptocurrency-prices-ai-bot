@@ -26,6 +26,10 @@ public class VectorStoreService {
         });
     }
 
+    public void addDocument(String data) {
+        Optional.of(data).ifPresent(d -> this.vectorStore.add(List.of(new Document(data))));
+    }
+
     public void addJson(String data) {
         JsonReader jsonReader = new JsonReader(new ByteArrayResource(data.getBytes()));
         TokenTextSplitter tokenTextSplitter = new TokenTextSplitter();

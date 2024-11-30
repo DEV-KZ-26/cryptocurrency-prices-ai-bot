@@ -49,9 +49,9 @@ public class NewsLoadServiceImpl implements DataLoadService {
 
     private void readNews(Optional<String> page) {
         String pageStr = page.orElse("");
-        /*String newsUrl = "/api/pro/v1/posts/?auth_token=" + token + "&currencies=BTC,ETH,MC,USDT,SOL,BNB,XPR,DOGE,USDC,ADA," +
-                "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true" + pageStr;*/
-        String newsUrl = "/api/pro/v1/posts/?auth_token=" + token + "&regions=ru&approved=true" + pageStr;
+        String newsUrl = "/api/pro/v1/posts/?auth_token=" + token + "&currencies=BTC,ETH,MC,USDT,SOL,BNB,XRP,DOGE,USDC,ADA," +
+                "STETH,AVAX,TRX,TON,XLM,WSTETH,SHIB,WBTC,DOT,LINK&regions=ru&approved=true" + pageStr;
+        // String newsUrl = "/api/pro/v1/posts/?auth_token=" + token + "&regions=ru&approved=true" + pageStr;
         log.debug("Getting Cryptopanic posts by URL {}", server + newsUrl);
 
         NewsApiResponse newsApiResponse = webClientCryptopanic.get()
@@ -74,7 +74,7 @@ public class NewsLoadServiceImpl implements DataLoadService {
                 news = getNewsByUrlJsoup(url);
                 if (news != null) {
                     String text = published + news;
-                    log.debug("News text {}", text.substring(0, 500));
+                    log.debug("News text {}", text.length() > 500 ? text.substring(0, 500) : text);
                     vectorStoreService.addText(text);
                 }
             } catch (IOException e) {
